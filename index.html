@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kasir UMKM</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #d4fc79, #96e6a1);
+}
+
+/* CONTAINER */
+.container {
+  max-width: 420px;
+  margin: auto;
+  padding: 20px;
+}
+
+/* HEADER */
+.header {
+  text-align: center;
+  background: white;
+  padding: 25px 15px;
+  border-radius: 20px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+  margin-bottom: 20px;
+  position: relative;
+}
+
+.header h1 {
+  margin: 0;
+  color: #2e7d32;
+  font-size: 22px;
+}
+
+.header p {
+  margin-top: 8px;
+  color: #666;
+  font-size: 14px;
+}
+
+/* LOGOUT BUTTON */
+.logout-btn {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  font-size: 12px;
+  cursor: pointer;
+  color: #2e7d32;
+  font-weight: bold;
+}
+
+/* MENU GRID */
+.menu {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+/* CARD */
+.card {
+  background: white;
+  border-radius: 20px;
+  padding: 20px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: 0.2s;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+}
+
+.card:hover {
+  transform: translateY(-5px);
+}
+
+.card:active {
+  transform: scale(0.95);
+}
+
+.card img {
+  width: 55px;
+  margin-bottom: 10px;
+}
+
+.card h3 {
+  margin: 0;
+  font-size: 14px;
+  color: #333;
+}
+
+/* BUTTON */
+.footer-btn {
+  margin-top: 20px;
+  background: white;
+  padding: 12px;
+  text-align: center;
+  border-radius: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.footer-btn:hover {
+  background: #f1f1f1;
+}
+
+/* FOOTER */
+.footer {
+  text-align: center;
+  margin-top: 15px;
+  font-size: 12px;
+  color: #444;
+}
+
+/* LOGIN OVERLAY */
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.modal {
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+  width: 90%;
+  max-width: 320px;
+  text-align: center;
+}
+
+.modal input {
+  width: 100%;
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+
+.modal button {
+  width: 100%;
+  padding: 10px;
+  border: none;
+  background: #2e7d32;
+  color: white;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.switch {
+  font-size: 12px;
+  margin-top: 10px;
+}
+
+.switch b {
+  cursor: pointer;
+  color: #2e7d32;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN / REGISTER -->
+<div class="overlay" id="loginBox">
+  <div class="modal">
+    <h2 id="judul">Masuk</h2>
+
+    <input type="text" id="nama" placeholder="Nama Toko">
+    <input type="password" id="kode" placeholder="Kode">
+
+    <button onclick="proses()">Masuk</button>
+
+    <div class="switch">
+      <span id="switchText">Belum punya akun?</span>
+      <b onclick="switchMode()">Daftar</b>
+    </div>
+  </div>
+</div>
+
+<!-- UI UTAMA -->
+<div class="container">
+
+  <div class="header">
+    
+    <div class="logout-btn" onclick="logout()">Logout</div>
+
+    <h1 id="namaToko">KASIR UMKM</h1>
+    <p>Aplikasi sederhana tanpa ribet</p>
+  </div>
+
+  <div class="menu">
+
+    <div class="card" onclick="go('transaksi')">
+      <img src="https://cdn-icons-png.flaticon.com/512/3135/3135706.png">
+      <h3>Transaksi</h3>
+    </div>
+
+    <div class="card" onclick="go('stok')">
+      <img src="https://cdn-icons-png.flaticon.com/512/2921/2921822.png">
+      <h3>Input Stok</h3>
+    </div>
+
+    <div class="card" onclick="go('history')">
+      <img src="https://cdn-icons-png.flaticon.com/512/1828/1828817.png">
+      <h3>History</h3>
+    </div>
+
+    <div class="card" onclick="go('pengeluaran')">
+      <img src="https://cdn-icons-png.flaticon.com/512/2331/2331943.png">
+      <h3>Pengeluaran</h3>
+    </div>
+
+  </div>
+
+  <div class="footer-btn" onclick="update()">
+    🚀 Developer Update
+  </div>
+
+  <div class="footer">
+    © 2026 | By @P4170
+  </div>
+
+</div>
+
+<script>
+
+let mode = "login";
+
+// AUTO LOGIN
+window.onload = function() {
+  let user = localStorage.getItem("user");
+
+  if (user) {
+    let data = JSON.parse(user);
+    document.getElementById("loginBox").style.display = "none";
+    document.getElementById("namaToko").innerText = data.nama;
+  }
+};
+
+// SWITCH MODE
+function switchMode() {
+  if (mode === "login") {
+    mode = "register";
+    judul.innerText = "Daftar";
+    document.querySelector("#loginBox button").innerText = "Daftar";
+    switchText.innerText = "Sudah punya akun?";
+    document.querySelector(".switch b").innerText = "Masuk";
+  } else {
+    mode = "login";
+    judul.innerText = "Masuk";
+    document.querySelector("#loginBox button").innerText = "Masuk";
+    switchText.innerText = "Belum punya akun?";
+    document.querySelector(".switch b").innerText = "Daftar";
+  }
+}
+
+// PROSES LOGIN / REGISTER
+function proses() {
+  let nama = document.getElementById("nama").value.trim();
+  let kode = document.getElementById("kode").value.trim();
+
+  if (!nama || !kode) {
+    alert("Isi semua!");
+    return;
+  }
+
+  let users = JSON.parse(localStorage.getItem("users")) || [];
+
+  if (mode === "register") {
+    let exist = users.find(u => u.nama === nama);
+
+    if (exist) {
+      alert("Nama toko sudah dipakai!");
+      return;
+    }
+
+    users.push({ nama, kode });
+    localStorage.setItem("users", JSON.stringify(users));
+
+    alert("Berhasil daftar!");
+    switchMode();
+
+  } else {
+    let user = users.find(u => u.nama === nama && u.kode === kode);
+
+    if (!user) {
+      alert("Data tidak ditemukan!");
+      return;
+    }
+
+    localStorage.setItem("user", JSON.stringify(user));
+    document.getElementById("loginBox").style.display = "none";
+    document.getElementById("namaToko").innerText = nama;
+  }
+}
+
+// LOGOUT
+function logout() {
+  localStorage.removeItem("user");
+  location.reload();
+}
+
+// MENU
+function go(menu) {
+  alert("Masuk ke menu: " + menu);
+}
+
+function update() {
+  alert("Fitur update akan segera hadir!");
+}
+
+</script>
+
+</body>
+</html>
